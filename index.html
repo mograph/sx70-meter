@@ -921,7 +921,11 @@ function sensorEV(){
   if(!videoTrack)return null;
   try{const s=videoTrack.getSettings();
     if(!s.exposureTime||!s.iso||s.exposureTime<=0)return null;
-    return Math.max(2,Math.min(18,Math.log2((deviceAperture*deviceAperture)/s.exposureTime)-Math.log2(s.iso/100)));
+    // Spec: exposureTime is in 100µs units. Some browsers report seconds instead.
+    // A value >1 must be 100µs units (a >1s video frame is implausible); else it's seconds.
+    const t = s.exposureTime>1 ? s.exposureTime/10000 : s.exposureTime;
+    // EV100 = log2(N²/t) − log2(ISO/100)
+    return Math.max(2,Math.min(18,Math.log2((deviceAperture*deviceAperture)/t)-Math.log2(s.iso/100)));
   }catch(e){return null;}
 }
 
@@ -1145,10 +1149,10 @@ function updateResult(ev){
     video.style.filter='';
   } else if(running){
     sim.style.display='none';
-    // Ambient brightness from stops off ideal (EV 11), amplified for visibility...
-    let bf=Math.max(0.01,Math.min(12,Math.pow(2,(finalEV-11)*1.8)));
-    // ...then lifted by the flash so the subject reads as exposed.
-    if(usingFlash) bf=Math.min(4,Math.max(bf,Math.pow(2,(effEV-11)*0.9)));
+    // Physically correct: 1 stop off ideal (EV 11) = ×2 / ÷2 brightness (exponent 1.0, not exaggerated).
+    let bf=Math.max(0.01,Math.min(12,Math.pow(2,finalEV-11)));
+    // Flash lifts the subject so it reads as exposed (background stays at the ambient level above).
+    if(usingFlash) bf=Math.min(4,Math.max(bf,Math.pow(2,effEV-11)));
     video.style.filter=`brightness(${bf.toFixed(3)})`;
   }
 
@@ -1237,7 +1241,8 @@ function updateFlashBar(ev){
   document.getElementById('barColorVal').textContent= is600
     ? '600 film is fast (ISO 640) — Half power stops it overexposing. Daylight-balanced, so Colour film looks natural.'
     : 'SX-70 film is slow (ISO 160) — it needs the Full pop. Daylight-balanced, so Colour film looks natural.';
-  const corr=is600?2.8:1.4;
+  // 600+Half is net +1 stop vs SX-70+Full (600 is +2, Half is −1), so ~√2× the distance, not 2×.
+  const corr=is600?2.0:1.4;
   document.getElementById('barDistVal').textContent='~'+fmtDist(corr)+'  ·  closer = too bright, farther = too dark';
   document.getElementById('barTip').textContent=
     'Reusable flash (2× AAA, ~5–10s recharge between shots). Its only setting is this switch — set it by your FILM: '
