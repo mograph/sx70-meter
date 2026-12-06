@@ -441,6 +441,47 @@ body{
   border:1.5px solid var(--zd);background:var(--z2);color:var(--z);font-size:10px;font-weight:800;
   letter-spacing:.5px;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .look-btn.off{border-color:#1e1e1e;background:#0c0c0f;color:#777;}
+
+/* ===== Predicted-print SX-70 meter ===== */
+.src-tabs{max-width:440px;margin:0 auto 10px;}
+.src-tabs .ftab{font-size:11px;padding:9px 4px;}
+.print-wrap{position:relative;max-width:300px;margin:0 auto 10px;border-radius:4px;
+  box-shadow:0 10px 30px rgba(0,0,0,.6),0 2px 6px rgba(0,0,0,.5);}
+#printCv{width:100%;display:block;border-radius:3px;background:#f2efe9;}
+.print-ring{display:none;position:absolute;left:50%;top:40%;width:34px;height:34px;transform:translate(-50%,-50%);
+  border:1.5px solid rgba(255,255,255,.75);border-radius:50%;pointer-events:none;box-shadow:0 0 0 1px rgba(0,0,0,.25);}
+.print-tag{position:absolute;top:10px;left:50%;transform:translateX(-50%);font-size:8px;font-weight:800;letter-spacing:1.5px;
+  color:#fff;background:rgba(0,0,0,.45);padding:3px 8px;border-radius:10px;pointer-events:none;}
+.print-empty{position:absolute;left:5.1%;right:5.1%;top:4.2%;aspect-ratio:1;background:#111114;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:8px;text-align:center;padding:18px;}
+.pe-i{font-size:30px;} .pe-t{font-size:13px;font-weight:800;color:#ddd;}
+.pe-s{font-size:10px;color:#777;line-height:1.55;} .print-empty small{font-size:9px;color:#fb923c;}
+.readout{max-width:440px;margin:0 auto 8px;}
+.ro-row{display:grid;grid-template-columns:1fr 1fr .8fr;gap:6px;}
+.ro-cell{background:#0c0c0f;border:1px solid #161616;border-radius:11px;padding:8px;text-align:center;}
+.ro-l{font-size:8px;color:#555;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:3px;}
+.ro-v{font-size:12px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums;}
+.ro-src{font-size:9.5px;color:#777;margin:6px 2px 0;line-height:1.5;}
+.ev-fine{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:8px;color:#555;letter-spacing:1px;text-transform:uppercase;}
+.ev-fine input{flex:1;accent-color:var(--z);}
+.set-card{max-width:440px;margin:0 auto 8px;border-color:var(--zd);}
+.srow{display:flex;gap:10px;padding:8px 0;border-top:1px solid #161616;}
+.srow:first-child{border-top:none;}
+.sr-l{flex:0 0 108px;font-size:10px;color:#777;font-weight:700;padding-top:2px;}
+.sr-r{flex:1;min-width:0;}
+.sr-v{font-size:14px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums;}
+.srow.hl .sr-v{color:var(--z);}
+.sr-w{font-size:10px;color:#888;line-height:1.5;margin-top:2px;}
+.sr-w b{color:#ddd;}
+.warn{font-size:10.5px;color:#fbbf24;line-height:1.55;padding:7px 9px;margin-top:6px;border-radius:8px;
+  background:rgba(251,191,36,.06);border:1px solid rgba(251,191,36,.18);}
+.warn b{color:#fde68a;}
+.tipline{font-size:9.5px;color:#666;line-height:1.55;margin-top:8px;}
+.sub-l{font-size:9px;color:#666;letter-spacing:1px;margin:2px 0 6px;}
+#tryArea,.spick{max-width:440px;margin-left:auto;margin-right:auto;}
+.dial-slider-wrap input:disabled{cursor:not-allowed;}
+#tryArea .dial-tick{width:auto;}
+
 </style>
 </head>
 <body>
@@ -473,197 +514,108 @@ body{
   <div class="fc"    data-f="600-b"  onclick="setFilm(this)">600 B&amp;W · ISO 640</div>
 </div>
 
-<!-- Top row: camera LEFT + side info RIGHT -->
-<div class="top-row">
-  <div class="cam" id="cam">
-    <!-- Exposure simulation fill (preview mode) -->
-    <div class="cam-sim" id="camSim"></div>
-    <div class="cam-sim-grain" id="camSimGrain"></div>
-    <div class="cam-ph" id="camPh">
-      <span class="ei">📷</span>
-      <p>Tap Start or try Preview</p>
-      <small id="httpsNote" style="display:none">⚠ Camera requires HTTPS.<br>Use the <b>https://</b> URL from your Mac terminal.</small>
-    </div>
-    <video id="video" autoplay playsinline muted></video>
-    <div class="cam-flash" id="camFlash"></div>
-    <div class="pscreen" id="pscreen">
-      <div class="pi" id="pi">☀️</div>
-      <div class="pl" id="pl">BRIGHT DAY</div>
-      <div class="pe" id="pe">EV 14 · sunny outdoors</div>
-    </div>
-    <div class="sring" id="sring"></div>
-    <div class="cam-verdict" id="camVerdict"></div>
-    <div class="cbadge" id="cbadge"></div>
-    <div class="cam-hud" id="camHud">
-      <span class="hud-zone" id="hudZone">--</span>
-      <span class="hud-flash" id="hudFlash"></span>
-      <span class="hud-ev" id="hudEV">--</span>
-    </div>
-  </div>
-
-  <!-- Side info panel -->
-  <div class="side-info" id="sideInfo">
-    <div>
-      <div class="si-zone" id="sideZone">--</div>
-      <div class="si-hint" id="sideHint">--</div>
-    </div>
-    <div class="pol-wrap">
-      <div class="pol-img">
-        <div class="pol-sim" id="polSim"></div>
-        <div class="pol-grain"></div>
-      </div>
-    </div>
-    <div>
-      <div class="si-verdict" id="resultVerdict">--</div>
-      <div class="si-ev" id="resultEVAdj"></div>
-    </div>
-  </div>
+<!-- Where the light reading comes from -->
+<div class="ftabs src-tabs">
+  <div class="ftab" id="srcLive"  onclick="startCamera()">Live camera<span class="fs">aim at your shot</span></div>
+  <label class="ftab" id="srcPhoto">Meter photo<span class="fs">most accurate</span>
+    <input type="file" id="meterInput" accept="image/*" capture="environment" hidden onchange="meterPhoto(this)">
+  </label>
+  <div class="ftab" id="srcScene" onclick="startPreview()">Pick the light<span class="fs">no camera</span></div>
 </div>
 
-<canvas id="canvas"></canvas>
+<!-- Predicted print -->
+<div class="print-wrap" id="printWrap">
+  <canvas id="printCv" width="440" height="535"></canvas>
+  <div class="print-ring" id="printRing"></div>
+  <div class="print-tag" id="printTag">PREDICTED PRINT</div>
+  <div class="print-empty" id="printEmpty">
+    <div class="pe-i">📷</div>
+    <div class="pe-t">See the Polaroid before you shoot</div>
+    <div class="pe-s">Pick a light source above. The print below the frame updates as you change the dial, the flash and the distance.</div>
+    <small id="httpsNote" style="display:none">⚠ Live camera needs the https:// address.</small>
+  </div>
+</div>
+<video id="video" autoplay playsinline muted style="display:none"></video>
+<canvas id="canvas" style="display:none"></canvas>
 
-<button class="btn-go"  id="startBtn"  onclick="startCamera()">Start Light Meter</button>
-<button class="btn-sec" id="prevBtn"   onclick="startPreview()">Try Preview Mode (no camera needed)</button>
+<!-- Reading quality + verdict -->
+<div class="readout" id="readout" style="display:none">
+  <div class="ro-row">
+    <div class="ro-cell"><div class="ro-l">Subject</div><div class="ro-v" id="roSubj">--</div></div>
+    <div class="ro-cell"><div class="ro-l">Background</div><div class="ro-v" id="roBg">--</div></div>
+    <div class="ro-cell"><div class="ro-l">Light</div><div class="ro-v" id="roEV">--</div></div>
+  </div>
+  <div class="ro-src" id="roSrc">--</div>
+</div>
 
-<!-- Scene picker -->
+<!-- Scene picker (pick-the-light mode, and the fallback when the phone hides its exposure) -->
 <div class="spick" id="spick">
-  <div class="spick-t">Simulate a lighting scene</div>
+  <div class="spick-t" id="spickT">What's the light like?</div>
   <div class="sgrid" id="sgrid"></div>
+  <div class="ev-fine">
+    <span>darker</span>
+    <input type="range" id="evFine" min="-1.5" max="1.5" step="0.5" value="0" oninput="setEvFine(this.value)">
+    <span>brighter</span>
+  </div>
 </div>
 
-<!-- Zone bar — hidden, kept so JS getElementById calls don't throw -->
-<div class="zbar" id="zbar" style="display:none">
-  <div class="zname" id="zname">--</div>
-  <div class="zhint" id="zhint">--</div>
+<!-- THE SETTINGS -->
+<div class="scard set-card" id="setCard" style="display:none">
+  <div class="scard-label">Set your camera to</div>
+  <div id="setRows"></div>
+  <div class="warn-list" id="warnList"></div>
+  <button class="btn-sec" id="useRecBtn" style="display:none;margin:8px 0 0" onclick="useRecommended()">Back to the recommended settings</button>
 </div>
 
-<!-- Result card — hidden, kept so JS getElementById calls don't throw -->
-<div class="result-card" id="resultCard" style="display:none">
-  <div class="result-verdict" id="_resultVerdict_compat">--</div>
-  <div class="result-desc"   id="resultDesc">--</div>
-  <div class="result-ev-adj" id="_resultEVAdj_compat"></div>
-</div>
+<!-- Try it: every control changes the print above -->
+<div id="tryArea" style="display:none">
+  <div class="sec-h" style="margin-top:4px">Try it: change anything, the print updates</div>
 
-<!-- EV bar -->
-<div class="ebar" id="ebar">
-  <div class="ebar-labels"><span>Too Dark</span><span>Perfect</span><span>Overexposed</span></div>
-  <div class="ebar-track"><div class="needle" id="needle" style="left:50%"></div></div>
-</div>
-
-<!-- SETTINGS -->
-<div class="settings" id="settings">
-
-  <!-- 1. MiNT Time Machine -->
-  <div class="scard" id="tmSection">
-    <div class="scard-label">MiNT Time Machine Dial</div>
-    <div class="scard-sub" id="tmSub">Tap any setting to test it.</div>
-    <div class="scard-sub" style="color:#3a3a3a;margin-top:-4px">These are the numbers printed on your dial — “60” is the 1/60 mark, “2” is the slow ½-second mark.</div>
-    <div class="tm-pills" id="tmPills">
-      <div class="pill interactive tm-auto" data-tm="A100" onclick="tapTM('A100')">A100</div>
-      <div class="pill interactive tm-auto" data-tm="A600" onclick="tapTM('A600')">A600</div>
-      <div class="pill interactive" data-tm="T"    onclick="tapTM('T')">T</div>
-      <div class="pill interactive" data-tm="B"    onclick="tapTM('B')">B</div>
-      <div class="pill interactive" data-tm="2"    onclick="tapTM('2')">2</div>
-      <div class="pill interactive" data-tm="4"    onclick="tapTM('4')">4</div>
-      <div class="pill interactive" data-tm="8"    onclick="tapTM('8')">8</div>
-      <div class="pill interactive" data-tm="15"   onclick="tapTM('15')">15</div>
-      <div class="pill interactive" data-tm="30"   onclick="tapTM('30')">30</div>
-      <div class="pill interactive" data-tm="60"   onclick="tapTM('60')">60</div>
-      <div class="pill interactive" data-tm="125"  onclick="tapTM('125')">125</div>
-      <div class="pill interactive" data-tm="250"  onclick="tapTM('250')">250</div>
-      <div class="pill interactive" data-tm="500"  onclick="tapTM('500')">500</div>
-      <div class="pill interactive" data-tm="1000" onclick="tapTM('1000')">1000</div>
-    </div>
-    <div class="tip" id="tmTip" style="margin-top:8px">--</div>
+  <div class="scard">
+    <div class="scard-label">Subject</div>
+    <div class="sub-l">How far away? (also where you focus)</div>
+    <div class="chip-row" id="distChips"></div>
+    <div class="sub-l">Where's the light?</div>
+    <div class="chip-row" id="lightChips"></div>
   </div>
 
-  <!-- 2. SX-70 Lighten/Darken Dial -->
+  <div class="scard" id="tmSection">
+    <div class="scard-label">MiNT Time Machine dial</div>
+    <div class="tm-pills" id="tmPills"></div>
+    <div class="scard-sub" style="margin:8px 0 0">The numbers printed on the dial: “60” = 1/60 s, “2” = ½ s. Manual speeds always shoot at f/8.</div>
+  </div>
+
   <div class="scard">
-    <div class="scard-label">SX-70 Lighten / Darken Dial</div>
-    <div class="fwarn" id="fwarn">⚠ 600 film overexposes 2 stops in SX-70 — always push dial toward Dark.</div>
+    <div class="scard-label">Lighten / Darken wheel</div>
     <div class="dial-slider-wrap">
       <div class="dial-knurl-bg"></div>
-      <input type="range" id="dialSlider" min="-1.5" max="1.5" step="0.125" value="0"
-        oninput="onDialSlider(this.value)" onchange="onDialSlider(this.value)">
+      <input type="range" id="dialSlider" min="-1" max="1" step="0.25" value="0" oninput="setLD(this.value)">
     </div>
     <div class="dial-ticks">
-      <span class="dial-tick" data-ev="-1.5">MAX DARK</span>
-      <span class="dial-tick" data-ev="-0.75">DARKER</span>
-      <span class="dial-tick" data-ev="0">CENTRE</span>
-      <span class="dial-tick" data-ev="0.75">LIGHTER</span>
-      <span class="dial-tick" data-ev="1.5">MAX LIGHT</span>
+      <span class="dial-tick">DARKEN</span><span class="dial-tick">CENTRE</span><span class="dial-tick">LIGHTEN</span>
     </div>
-    <div class="dial-val" id="dialVal" ondblclick="resetDial()" ontouchend="resetDial()"></div>
-    <div class="dial-interactive-note" id="dialNote" style="display:none">Drag to adjust · tap label to reset to auto</div>
+    <div class="dial-val" id="dialVal"></div>
   </div>
 
-  <!-- 3. Flash toggle -->
-  <div class="togrow" onclick="toggleFlash()">
-    <div>
-      <div class="togrow-l">⚡ Flash</div>
-      <div class="togrow-s" id="ftogsub">Flash guide on</div>
-    </div>
-    <div class="tog" id="ftog"></div>
+  <div class="scard">
+    <div class="scard-label">MiNT Flash Bar 2 switch</div>
+    <div class="pills" id="flashPills"></div>
+    <div class="scard-sub" id="flashSub" style="margin:8px 0 0"></div>
   </div>
+</div>
 
-  <!-- 4. Flash details -->
-  <div id="flashDetails" style="display:block">
-    <div class="scard" id="distCard" style="display:none">
-      <div class="scard-label">How far is your subject?</div>
-      <div class="chip-row" id="distChips" style="margin:0"></div>
-    </div>
-    <div class="ftabs">
-      <div class="ftab on" id="tabBar"  onclick="setFType('bar')">Flash Bar 2<span class="fs">Off · Half · Full</span></div>
-      <div class="ftab"    id="tabMint" onclick="setFType('mint')">Adjustable flash<span class="fs">1/16 → FULL</span></div>
-    </div>
-    <div class="scard-sub" id="flashWhich" style="margin:0 2px 9px;color:#888;line-height:1.55">
-      <b style="color:#aaa">Flash Bar 2</b> = the MiNT flash that clips into the flash slot. Reusable (2× AAA), one switch — <b>Off / Half / Full</b>. Match it to your <b>film</b>: <b>Full for SX-70, Half for 600</b>.<br>
-      <i style="color:#555"><b style="color:#888">Adjustable flash</b> = a different flash where you dial a fine power (1/16 → FULL). Most people on an SX-70 have the Flash Bar 2.</i>
-    </div>
-
-    <!-- Adjustable flash -->
-    <div class="scard" id="mintCard" style="display:none">
-      <div class="scard-label">Adjustable flash — power</div>
-      <div class="pills" id="mintPills">
-        <div class="pill" data-p="0">OFF</div>
-        <div class="pill" data-p="1">1/16</div>
-        <div class="pill" data-p="2">1/8</div>
-        <div class="pill" data-p="3">1/4</div>
-        <div class="pill" data-p="4">1/2</div>
-        <div class="pill" data-p="5">FULL</div>
-      </div>
-      <div class="dist-note" id="mintDist">
-        <div class="dn-label">Best Subject Distance</div>
-        <div class="dn-value" id="mintDistVal">--</div>
-      </div>
-      <div class="tip" id="mintTip">--</div>
-    </div>
-
-    <!-- MiNT Flash Bar 2 -->
-    <div class="scard" id="barCard">
-      <div class="scard-label">MiNT Flash Bar 2 — Off / Half / Full switch</div>
-      <div class="pills" id="barPills" style="margin-bottom:8px">
-        <div class="pill" data-bp="off">Off</div>
-        <div class="pill" data-bp="half">Half</div>
-        <div class="pill" data-bp="full">Full</div>
-      </div>
-      <div class="dist-note" id="barFlashVerdict">
-        <div class="dn-label">Set the switch to</div>
-        <div class="dn-value" id="barFlashVerdictVal" style="font-size:16px">--</div>
-      </div>
-      <div class="dist-note" id="barColor" style="margin-top:8px">
-        <div class="dn-label">Why</div>
-        <div class="dn-value" id="barColorVal" style="font-size:12px;font-weight:600;color:#9a9a9a;line-height:1.5">--</div>
-      </div>
-      <div class="dist-note" id="barDist" style="margin-top:8px">
-        <div class="dn-label">Keep subject within</div>
-        <div class="dn-value" id="barDistVal">--</div>
-      </div>
-      <div class="tip" id="barTip">--</div>
-    </div>
+<!-- How it works / assumptions -->
+<div class="ht-item" id="howItem" style="display:none;max-width:440px;margin:8px auto">
+  <div class="ht-q" onclick="this.parentNode.classList.toggle('open')"><span class="ht-t"><span class="hti">🔬</span>How the prediction works</span><span class="ht-c">+</span></div>
+  <div class="ht-a">
+    <div class="gl"><b>Auto (A100 / A600)</b>: the camera meters the centre and picks speed and aperture (f/8 in dim light down to f/22 in sun). A100 meters for SX-70 film, A600 for 600 film. Wrong mode for the film = 2 stops off. The Lighten/Darken wheel only works here.</div>
+    <div class="gl"><b>Manual speeds</b> (2 to 1000): aperture is fixed at f/8 (MiNT). The wheel does nothing. Exposure = your speed against the light.</div>
+    <div class="gl"><b>Flash Bar 2</b>: guide number 20 on High (Full) and 12 on Low (Half), per MiNT, read here as metres at ISO 100. In auto the camera closes the aperture for close subjects (it follows your focus), so focus on the subject. With a manual speed the lens stays at f/8, so the distance decides how bright the subject is. MiNT recommends 1/60 or slower with flash; faster speeds can miss the flash.</div>
+    <div class="gl"><b>The print</b>: your frame is re-exposed by the predicted stops (subject in the centre, background at the edges), then given the film's tone: SX-70 colour is soft and warm, 600 colour is punchier, both burn to cream when overexposed and go muddy brown when underexposed.</div>
+    <div class="gl"><b>Light reading</b>: “Meter photo” reads the real shutter, aperture and ISO from the photo, so it's accurate. Live camera on Android reads the sensor. iPhone browsers hide the exposure, so pick the light or use Meter photo.</div>
+    <div class="gl" style="color:#666"><b>Assumptions</b>: auto range about 14 s to 1/500 s; flash-mode shutter 1/60; the Flash Bar guide number is metres at ISO 100. Print a few shots and nudge the wheel if your camera runs warm or cool.</div>
   </div>
-
-</div><!-- /settings -->
+</div>
 
 <!-- Advanced EV + histogram -->
 <div class="adv-toggle" id="advToggle" style="display:none" onclick="toggleAdv()">▾ Show EV &amp; Histogram</div>
@@ -675,6 +627,7 @@ body{
 </div>
 
 </div><!-- /#sx70App -->
+
 
 <!-- ===== Multi-camera photo advisor (non-SX-70) ===== -->
 <div id="advisor" style="display:none">
@@ -729,7 +682,14 @@ body{
 </div>
 
 <script>
-// Colours
+/* ===================================================================
+   SX-70 METER: one exposure model drives the settings AND the
+   predicted print. Facts used (MiNT): manual speeds shoot at f/8,
+   A100 = SX-70 film, A600 = 600 film, Flash Bar 2 GN 20 (High/Full,
+   SX-70 film) and 12 (Low/Half, 600 film), flash at 1/60 or slower.
+   =================================================================== */
+
+// Colours (shared with the multi-camera advisor below)
 const ZC={
   'very-dark':  ['#6366f1','#1e1b4b','#312e81'],
   'dark':       ['#3b82f6','#1e3a8a','#1e3a8a'],
@@ -744,540 +704,476 @@ function setZC(k){
   document.documentElement.style.setProperty('--zd',dk);
 }
 
-// Film
-const FILMS={'sx70-c':{eo:0},'sx70-b':{eo:0},'600-c':{eo:2},'600-b':{eo:2}};
-let filmKey='sx70-c';
-function setFilm(el){
-  document.querySelectorAll('.fc').forEach(c=>c.classList.remove('on'));
-  el.classList.add('on'); filmKey=el.dataset.f;
-  document.getElementById('fwarn').classList.toggle('on',filmKey.startsWith('600'));
-  if(running||pvMode) fullUpdate();
-}
-
-// Device
+// ---------- Device ----------
 const ua=navigator.userAgent;
 let isIphone=false,isAndroid=false,deviceAperture=1.8,deviceLabel='Camera';
 if(/iPhone/.test(ua)){isIphone=true;deviceLabel='iPhone';deviceAperture=1.6;}
 else if(/Android/.test(ua)){isAndroid=true;deviceLabel='Android';deviceAperture=1.8;}
 else if(/iPad/.test(ua)){deviceLabel='iPad';deviceAperture=1.8;}
 else{deviceLabel='Desktop';deviceAperture=2.0;}
-document.getElementById('dbadge').innerHTML='<b>'+deviceLabel+'</b> f/'+deviceAperture;
+document.getElementById('dbadge').innerHTML='<b>'+deviceLabel+'</b>';
+const secure=location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
+if(!secure) document.getElementById('httpsNote').style.display='block';
 
-// Show HTTPS note if on non-secure non-localhost
-if(location.protocol!=='https:'&&location.hostname!=='localhost'&&location.hostname!=='127.0.0.1'){
-  document.getElementById('httpsNote').style.display='block';
-}
+// ---------- Constants ----------
+const FILMS={
+  'sx70-c':{iso:160,bw:false,kind:'sx70',name:'SX-70 Color'},
+  'sx70-b':{iso:160,bw:true, kind:'sx70',name:'SX-70 B&W'},
+  '600-c': {iso:640,bw:false,kind:'600', name:'600 Color'},
+  '600-b': {iso:640,bw:true, kind:'600', name:'600 B&W'},
+};
+const TM_ORDER=['A100','A600','T','B','2','4','8','15','30','60','125','250','500','1000'];
+const SPEEDS={'2':1/2,'4':1/4,'8':1/8,'15':1/15,'30':1/30,'60':1/60,'125':1/125,'250':1/250,'500':1/500,'1000':1/1000};
+const FLASH={off:{gn:0,n:'Off'},low:{gn:12,n:'Low · Half'},high:{gn:20,n:'High · Full'}};
+const GN_DESIGN=20*Math.sqrt(1.6);   // the camera's follow-focus flash assumes Full power on SX-70 film
+const AUTO_FAST=1/500, AUTO_SLOW=14, FLASH_T=1/60, MIN_FOCUS=0.26;
+const DISTS=[0.3,0.5,1,1.5,2,3,5];
+const LIGHTS=[
+  {k:'even',n:'Even light',  e:'light falls on everything',s:0,   b:0},
+  {k:'back',n:'Behind them', e:'window / sun behind',     s:-1.4,b:0.6},
+  {k:'spot',n:'On them',     e:'dark room around',        s:0.7, b:-1.6},
+];
+const SCENES=[
+  {i:'☀️',n:'Sunny',        e:15,d:'EV 15', sky:[120,170,235],gnd:[95,140,70], subj:[220,170,140]},
+  {i:'⛅',n:'Overcast',     e:12,d:'EV 12', sky:[185,190,198],gnd:[100,120,90], subj:[205,165,140]},
+  {i:'🌆',n:'Golden hour',  e:11,d:'EV 11', sky:[245,170,100],gnd:[120,90,60], subj:[235,160,115]},
+  {i:'🏠',n:'Bright room',  e:9, d:'EV 9',  sky:[225,210,185],gnd:[150,115,85], subj:[215,165,135]},
+  {i:'🕯️',n:'Dim room',     e:6, d:'EV 6',  sky:[150,110,70], gnd:[90,60,40],  subj:[200,140,100]},
+  {i:'🌑',n:'Night street', e:4, d:'EV 4',  sky:[40,50,80],   gnd:[60,55,50],  subj:[190,140,110]},
+];
 
-// State
+// ---------- State ----------
+let filmKey='sx70-c';
+let src='none';                 // none | live | photo | scene
+let running=false,pvMode=false;
+let sceneIdx=3, evFine=0;       // picked light
+let measEV=null, measNote='';    // a real reading (sensor or photo EXIF)
+let smoothEV=10, liveEVKnown=false;
+let lightK='even', lightUser=false, dist=1.5;
+let uTM=null,uLD=null,uFlash=null;   // user overrides (null = follow the recommendation)
+let rec=null, recEV=null, recKey='';
+let videoTrack=null,useSensor=false,advOpen=false;
+let photoImg=null, lastHist=null;
 const video=document.getElementById('video');
 const canvas=document.getElementById('canvas');
-const ctx=canvas.getContext('2d');
+const ctx=canvas.getContext('2d',{willReadFrequently:true});
 const histCvs=document.getElementById('histCanvas');
 const histCtx=histCvs.getContext('2d');
-let smoothEV=10,running=false,pvMode=false,pvEV=14;
-let usingFlash=true,ftype='bar',flashHudText='';
-let sceneBacklit=false,flashDist=1.5;
-let bulbs=new Array(10).fill(true);
-let videoTrack=null,useSensor=false,advOpen=false;
-let manualDial=null;
-let manualTM=null;
+const S=220;                                   // working resolution of the print
+const srcCv=document.createElement('canvas'); srcCv.width=srcCv.height=S;
+const srcCtx=srcCv.getContext('2d',{willReadFrequently:true});
+const outCv=document.createElement('canvas'); outCv.width=outCv.height=S;
+const outCtx=outCv.getContext('2d');
+const printCv=document.getElementById('printCv');
+const pctx=printCv.getContext('2d');
 
-// Preview scenes
-const SCENES=[
-  {i:'☀️',n:'Bright Day',   e:15,d:'EV 15 · sunny outdoors'},
-  {i:'⛅',n:'Overcast',     e:12,d:'EV 12 · cloudy day'},
-  {i:'🏠',n:'Indoor Bright',e:10,d:'EV 10 · well-lit room'},
-  {i:'🕯️',n:'Indoor Dim',  e:7, d:'EV 7 · dim room'},
-  {i:'🌆',n:'Golden Hour',  e:11,d:'EV 11 · magic hour'},
-  {i:'🌑',n:'Night/Dark',   e:4, d:'EV 4 · very dark'},
-];
+const log2=Math.log2, clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const film=()=>FILMS[filmKey];
+function sceneEV(){
+  if(src==='photo'&&measEV!==null) return measEV;
+  if(src==='live'&&liveEVKnown) return smoothEV;
+  return SCENES[sceneIdx].e+evFine;
+}
+const light=()=>LIGHTS.find(l=>l.k===lightK);
+
+// ---------- The exposure model ----------
+// err in stops: 0 = correct, + = too bright, - = too dark
+function expose(set,sc){
+  const L=sc.light, iso=sc.iso;
+  const subjEV=sc.ev+L.s, bgEV=sc.ev+L.b;
+  const meterEV=log2(0.65*Math.pow(2,subjEV)+0.35*Math.pow(2,bgEV));   // centre-weighted
+  const auto=set.tm==='A100'||set.tm==='A600';
+  const flashOn=set.flash!=='off';
+  let N=8,t=1/60,clip=0,timed=false;
+  if(auto){
+    const assumed=set.tm==='A100'?160:640;
+    if(flashOn){
+      // flash mode: shutter fixed, aperture follows the focus distance; the wheel shifts it
+      t=FLASH_T;
+      N=clamp(GN_DESIGN/sc.dist,8,22)*Math.pow(2,-set.ld/2);
+      N=clamp(N,8,22);
+    }else{
+      const E=meterEV+log2(assumed/100)-set.ld;        // EV the camera exposes for
+      const E0=log2(64/(1/60));
+      if(E<=E0){N=8;t=64/Math.pow(2,E);}
+      else{const a=Math.min((E-E0)*0.5,2.92);N=8*Math.pow(2,a/2);t=N*N/Math.pow(2,E);}
+      if(t<AUTO_FAST){clip=log2(AUTO_FAST/t);t=AUTO_FAST;}
+      if(t>AUTO_SLOW){clip=log2(AUTO_SLOW/t);t=AUTO_SLOW;}
+    }
+  }else if(set.tm==='T'||set.tm==='B'){
+    N=8; t=64/Math.pow(2,meterEV+log2(iso/100)); timed=true;   // you hold it open for this long
+  }else{
+    N=8; t=SPEEDS[set.tm];
+  }
+  const amb=ev=>ev+log2(iso/100)-log2(N*N/t);
+  let subj=amb(subjEV), bg=amb(bgEV), fS=-99, fB=-99;
+  const syncMiss=flashOn&&!auto&&t<1/60-1e-6;
+  if(flashOn&&!syncMiss){
+    const gn=FLASH[set.flash].gn*Math.sqrt(iso/100);
+    fS=2*log2(gn/(N*sc.dist)); fB=2*log2(gn/(N*(sc.dist+2.5)));
+    subj=log2(Math.pow(2,subj)+Math.pow(2,fS));
+    bg=log2(Math.pow(2,bg)+Math.pow(2,fB));
+  }
+  return {N,t,subj,bg,fS,clip,timed,auto,flashOn,syncMiss,subjEV,bgEV,meterEV,
+    shake:t>1/30+1e-6, tripod:t>1/8+1e-6};
+}
+
+function scoreOf(set,r){
+  const f=film();
+  const pen=e=>e>0?e*1.25:-e;                         // Polaroid burns highlights: over is worse
+  // background: blown is bad, dark is the accepted flash look
+  let c=2*pen(r.subj)+0.7*Math.max(0,r.bg-1.2)+0.35*Math.max(0,-r.bg-1.5);
+  if(r.tripod) c+=2+0.5*log2(r.t/0.125); else if(r.shake) c+=0.5;
+  if(r.timed) c+=1.2;
+  if(r.flashOn) c+=0.35;
+  if(!r.auto) c+=0.3;
+  c+=0.08*Math.abs(set.ld);
+  if(r.syncMiss) c+=4;
+  if(set.tm==='A100'&&f.kind==='600') c+=1;
+  if(set.tm==='A600'&&f.kind==='sx70') c+=1;
+  if(set.flash==='high'&&f.kind==='600') c+=0.3;
+  if(set.flash==='low'&&f.kind==='sx70') c+=0.3;
+  if(r.clip>0.3) c+=0.5;
+  return c;
+}
+function recommend(sc){
+  let best=null;
+  for(const tm of TM_ORDER){
+    if(tm==='B') continue;                            // T does the same job, easier
+    const auto=tm==='A100'||tm==='A600';
+    for(const flash of ['off','low','high']){
+      for(const ld of (auto?[-1,-0.5,0,0.5,1]:[0])){
+        const set={tm,flash,ld}, r=expose(set,sc), c=scoreOf(set,r);
+        if(!best||c<best.c-1e-9) best={set,r,c};
+      }
+    }
+  }
+  return best.set;
+}
+
+// ---------- Words ----------
+function errWord(e){
+  if(e>2.5) return ['Blown out','very-bright'];
+  if(e>1.4) return ['Too bright','very-bright'];
+  if(e>0.6) return ['A bit bright','bright'];
+  if(e>=-0.6) return [Math.abs(e)<0.3?'Spot on':'Good','good'];
+  if(e>=-1.4) return ['A bit dark','dark'];
+  if(e>=-2.5) return ['Too dark','very-dark'];
+  return ['Nearly black','very-dark'];
+}
+const fmtStops=e=>(e>=0?'+':'−')+Math.abs(e).toFixed(1);
+function fmtT(t){ if(t>=1) return (t<10?t.toFixed(1):Math.round(t))+' s'; return '1/'+Math.round(1/t)+' s'; }
+function fmtN(n){ return 'f/'+(n<10?n.toFixed(1):Math.round(n)); }
+function fmtDist(d){ return (d<1?Math.round(d*100)+' cm':(d%1===0?d:d.toFixed(1))+' m'); }
+function tmWord(tm){ return SPEEDS[tm]?tm+'  (1/'+tm+' s)':({A100:'A100  (auto, SX-70 film)',A600:'A600  (auto, 600 film)',T:'T  (time)',B:'B  (bulb)'}[tm]); }
+function ldWord(ld){ if(Math.abs(ld)<0.01) return 'Centre'; const q=Math.abs(ld); return (q===1?'All the way':q===0.25?'¼ toward':q===0.5?'Halfway toward':q===0.75?'¾ toward':q+' toward')+(ld>0?' Lighten':' Darken'); }
+
+// ---------- Main update ----------
+function scParams(){ return {ev:sceneEV(),light:light(),dist,iso:film().iso}; }
+function active(){ return {tm:uTM??rec.tm, ld:uLD??rec.ld, flash:uFlash??rec.flash}; }
+
+function update(){
+  if(src==='none') return;
+  const sc=scParams();
+  // only re-pick the recommendation when the light moves enough (no flicker)
+  const key=filmKey+lightK+dist;
+  if(!rec||key!==recKey||Math.abs(sc.ev-recEV)>0.35){ rec=recommend(sc); recEV=sc.ev; recKey=key; }
+  const set=active(), r=expose(set,sc);
+  renderSettings(set,r,sc);
+  renderControls(set,r);
+  renderReadout(r,sc);
+  renderPrint(set,r,sc);
+}
+
+function renderReadout(r,sc){
+  const [ws,cs]=errWord(r.subj), [wb,cb]=errWord(r.bg);
+  setZC(cs);
+  const rs=document.getElementById('roSubj'), rb=document.getElementById('roBg');
+  rs.textContent=ws+' '+fmtStops(r.subj); rs.style.color=ZC[cs][0];
+  rb.textContent=wb+' '+fmtStops(r.bg);   rb.style.color=ZC[cb][0];
+  document.getElementById('roEV').textContent='EV '+sc.ev.toFixed(1);
+  let s;
+  if(src==='photo'&&measEV!==null) s='✓ Measured from your photo · '+measNote;
+  else if(src==='live'&&liveEVKnown) s='✓ Live sensor reading';
+  else if(src==='live') s='Your phone hides its exposure, so the light comes from your pick below. For a real reading tap Meter photo.';
+  else s='Light from your pick: '+SCENES[sceneIdx].n+(evFine?(' '+fmtStops(evFine)):'');
+  document.getElementById('roSrc').textContent=s;
+  document.getElementById('advEV').textContent=sc.ev.toFixed(1);
+}
+
+function setRow(label,val,why,hl){
+  return '<div class="srow'+(hl?' hl':'')+'"><div class="sr-l">'+label+'</div><div class="sr-r"><div class="sr-v">'+val+'</div>'+(why?'<div class="sr-w">'+why+'</div>':'')+'</div></div>';
+}
+function renderSettings(set,r,sc){
+  const f=film(), custom=uTM!==null||uLD!==null||uFlash!==null;
+  let h='';
+  h+=setRow('Time Machine dial',tmWord(set.tm),
+    r.auto?(set.tm==='A100'?'Auto, metered for SX-70 film.':'Auto, metered for 600 film.')
+      :(r.timed?'Press once to open, again to close, after about <b>'+fmtT(r.t)+'</b>.':'Manual speed at f/8.'),true);
+  h+=setRow('Lighten / Darken',r.auto?ldWord(set.ld):'Leave it',
+    r.auto?(set.ld===0?'No correction needed.':'Corrects the meter for this light.'):'It does nothing at manual speeds.');
+  h+=setRow('Flash Bar 2',FLASH[set.flash].n,
+    (set.flash==='off'?'Not needed here.':
+      (set.flash==='low'&&f.kind==='sx70')?'Half power on purpose: this close, Full would burn the subject out.':
+      (set.flash==='high'&&f.kind==='600')?'Full power on purpose: your subject is far for 600 film.':
+      (set.flash==='high'?'Full power is matched to SX-70 film.':'Half power is matched to 600 film.'))
+    +(set.flash==='off'?'':' Wait for the ready light (12–20 s between shots).'));
+  h+=setRow('Focus',fmtDist(dist),
+    r.flashOn&&r.auto?'Focus on the subject: the flash exposure follows your focus.':'Focus on the subject, then frame.');
+  h+=setRow('Camera fires at',fmtT(r.t)+' · '+fmtN(r.N),
+    r.tripod?'<b>Tripod</b> or rest it on something solid.':r.shake?'Brace your elbows, squeeze gently.':'Handheld is fine.');
+  document.getElementById('setRows').innerHTML=h;
+
+  const w=[];
+  if(set.tm==='A100'&&f.kind==='600') w.push('A100 with 600 film overexposes about 2 stops. Use <b>A600</b>.');
+  if(set.tm==='A600'&&f.kind==='sx70') w.push('A600 with SX-70 film underexposes about 2 stops. Use <b>A100</b>.');
+  if(set.flash==='high'&&f.kind==='600'&&r.subj>0.6) w.push('Full power is for SX-70 film. On 600 film set the switch to <b>Low / Half</b>.');
+  if(set.flash==='low'&&f.kind==='sx70'&&r.subj<-0.6) w.push('Half power is for 600 film. SX-70 film needs <b>High / Full</b>.');
+  if(r.syncMiss) w.push('The flash fires only at <b>60</b> or slower (MiNT). At '+set.tm+' the subject gets no flash.');
+  if(dist<MIN_FOCUS) w.push('Closer than the SX-70 focuses (26 cm).');
+  if(r.flashOn&&!r.syncMiss&&r.fS<-1.5) w.push('Out of flash range at '+fmtDist(dist)+'. Get closer.');
+  if(r.flashOn&&r.auto&&r.subj>1) w.push('Too close for the flash even at f/22. Step back or put the wheel toward Darken.');
+  if(r.clip>0.3) w.push('Too bright for the fastest auto speed. Use a manual speed, or shade.');
+  if(r.clip<-0.3) w.push('Too dark for auto: it stops at '+fmtT(AUTO_SLOW)+'. Use flash or T.');
+  if(r.flashOn&&r.bg<-1.5) w.push('The flash only reaches the subject; the background goes dark. That\'s the flash look.');
+  if(lightK==='back'&&!r.flashOn&&r.subj<-0.6) w.push('Backlit: the subject comes out a silhouette. Turn the flash on.');
+  if(r.t>1) w.push('Over 1 s, instant film runs darker and shifts colour. Give it a little extra.');
+  document.getElementById('warnList').innerHTML=w.map(x=>'<div class="warn">⚠ '+x+'</div>').join('')
+    +'<div class="tipline">Shade the print as it ejects, keep it face down for the first minutes. Cold film comes out blue and dark (lighten); hot film comes out warm.</div>';
+  document.getElementById('useRecBtn').style.display=custom?'block':'none';
+  document.querySelector('#setCard .scard-label').textContent=custom?'Your settings (testing)':'Set your camera to';
+}
+
+function renderControls(set,r){
+  document.getElementById('tmPills').innerHTML=TM_ORDER.map(tm=>{
+    let c='pill interactive'+(tm.startsWith('A')?' tm-auto':'');
+    if(tm===rec.tm) c+=' rec'; else if(tm===set.tm) c+=' manual-sel';
+    return '<div class="'+c+'" onclick="tapTM(\''+tm+'\')">'+tm+'</div>';
+  }).join('');
+  document.getElementById('flashPills').innerHTML=['off','low','high'].map(k=>{
+    let c='pill interactive'; if(k===rec.flash) c+=' rec'; else if(k===set.flash) c+=' manual-sel';
+    return '<div class="'+c+'" onclick="tapFlash(\''+k+'\')">'+FLASH[k].n+'</div>';
+  }).join('');
+  document.getElementById('flashSub').innerHTML=film().kind==='sx70'
+    ?'SX-70 film → <b>High / Full</b> (switch right).':'600 film → <b>Low / Half</b> (switch centre).';
+  const sl=document.getElementById('dialSlider');
+  sl.disabled=!r.auto; sl.parentNode.style.opacity=r.auto?1:.35;
+  if(document.activeElement!==sl) sl.value=set.ld;
+  const dv=document.getElementById('dialVal');
+  dv.textContent=r.auto?(ldWord(set.ld)+(uLD!==null?' · tap to reset':'')):'No effect at manual speeds';
+  dv.className='dial-val'+(uLD!==null?' manual':'');
+  dv.onclick=()=>{uLD=null;update();};
+  document.getElementById('distChips').innerHTML=DISTS.map(d=>'<div class="chip'+(d===dist?' on':'')+'" onclick="pickDist('+d+')">'+fmtDist(d)+'</div>').join('');
+  document.getElementById('lightChips').innerHTML=LIGHTS.map(l=>'<div class="chip'+(l.k===lightK?' on':'')+'" onclick="pickLight(\''+l.k+'\')">'+l.n+'<span class="ce">'+l.e+'</span></div>').join('');
+}
+
+function tapTM(v){ uTM=(uTM===v||(uTM===null&&v===rec.tm))?null:v; update(); }
+function tapFlash(v){ uFlash=(uFlash===v||(uFlash===null&&v===rec.flash))?null:v; update(); }
+function setLD(v){ uLD=parseFloat(v); update(); }
+function pickDist(d){ dist=d; update(); }
+function pickLight(k){ lightK=k; lightUser=true; update(); }
+function useRecommended(){ uTM=uLD=uFlash=null; update(); }
+function setFilm(el){
+  document.querySelectorAll('.fc').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on'); filmKey=el.dataset.f; uTM=uFlash=null; update();
+}
+function setEvFine(v){ evFine=parseFloat(v); update(); }
+
+// ---------- Sources ----------
+function showUI(which){
+  src=which;
+  ['srcLive','srcPhoto','srcScene'].forEach(id=>document.getElementById(id).classList.remove('on'));
+  document.getElementById({live:'srcLive',photo:'srcPhoto',scene:'srcScene'}[which]).classList.add('on');
+  document.getElementById('printEmpty').style.display='none';
+  document.getElementById('printRing').style.display='block';
+  ['readout','setCard','tryArea','howItem'].forEach(id=>document.getElementById(id).style.display='block');
+  document.getElementById('advToggle').style.display='block';
+  const needPick=which==='scene'||(which==='live'&&!liveEVKnown)||(which==='photo'&&measEV===null);
+  document.getElementById('spick').style.display=needPick?'block':'none';
+  document.getElementById('spickT').textContent=which==='scene'?'What\'s the light like?':
+    (which==='live'?'Your phone hides its exposure. What\'s the light like?':'No exposure data in that photo. What\'s the light like?');
+  buildScenes();
+}
 function buildScenes(){
   const g=document.getElementById('sgrid'); g.innerHTML='';
   SCENES.forEach((s,i)=>{
-    const b=document.createElement('div'); b.className='sb'+(i===0?' on':'');
+    const b=document.createElement('div'); b.className='sb'+(i===sceneIdx?' on':'');
     b.innerHTML=`<span class="si">${s.i}</span><span class="sn">${s.n}</span><span class="se">${s.d}</span>`;
-    b.onclick=()=>pickScene(i); g.appendChild(b);
+    b.onclick=()=>{sceneIdx=i;buildScenes();if(src==='scene')drawSynthetic();update();if(advOpen)drawFakeHist(sceneEV());};
+    g.appendChild(b);
   });
 }
-function pickScene(i){
-  document.querySelectorAll('.sb').forEach((b,j)=>b.classList.toggle('on',i===j));
-  const s=SCENES[i]; pvEV=s.e;
-  document.getElementById('pi').textContent=s.i;
-  document.getElementById('pl').textContent=s.n.toUpperCase();
-  document.getElementById('pe').textContent=s.d;
-  document.getElementById('advEV').textContent=s.e.toFixed(1);
-  fullUpdate();
-  if(advOpen) drawFakeHist(s.e);
-}
-
-// Sync flash toggle visual to default-on state
-document.getElementById('ftog').classList.add('on');
-document.getElementById('ftogsub').textContent='Flash guide on';
-
 function startPreview(){
-  pvMode=true;
-  document.getElementById('camPh').style.display='none';
-  document.getElementById('startBtn').style.display='none';
-  document.getElementById('prevBtn').style.display='none';
-  document.getElementById('pscreen').style.display='flex';
-  document.getElementById('sring').style.display='block';
-  document.getElementById('spick').style.display='block';
-  document.getElementById('camSim').style.display='block';
-  document.getElementById('camSimGrain').style.display='block';
-  document.getElementById('camVerdict').style.display='block';
-  const cb=document.getElementById('cbadge');
-  cb.className='cbadge p'; cb.textContent='PREVIEW MODE'; cb.style.display='block';
-  showPanels(); buildScenes(); buildBulbs(); pickScene(0);
-  document.getElementById('dialNote').style.display='block';
+  stopLive(); pvMode=true; showUI('scene'); drawSynthetic(); update();
 }
-
-// Camera
+function stopLive(){
+  running=false;
+  if(video.srcObject){ try{video.srcObject.getTracks().forEach(t=>t.stop());}catch(e){} video.srcObject=null; }
+}
 function startCamera(){
-  if(location.protocol!=='https:'&&location.hostname!=='localhost'&&location.hostname!=='127.0.0.1'){
-    alert('Camera needs HTTPS.\n\nOn your Mac Terminal run:\n  python3 ~/sx70-meter/server.py\n\nThen open the https:// URL it shows on your phone.\n\nOr use Preview Mode to test without a camera.');
-    return;
-  }
-  navigator.mediaDevices.getUserMedia({
-    video:{facingMode:{ideal:'environment'},width:{ideal:640},height:{ideal:480}}
-  }).then(stream=>{
-    video.srcObject=stream; video.style.display='block';
-    document.getElementById('camPh').style.display='none';
-    document.getElementById('startBtn').style.display='none';
-    document.getElementById('prevBtn').style.display='none';
-    document.getElementById('sring').style.display='block';
-    document.getElementById('cam').classList.add('lit');
+  if(!secure){ startPreview(); document.getElementById('roSrc').textContent='Live camera needs the https:// address. Showing Pick the light instead.'; return; }
+  navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:640},height:{ideal:480}}})
+  .then(stream=>{
+    pvMode=false; stopLive();
+    video.srcObject=stream;
     videoTrack=stream.getVideoTracks()[0];
-    try{const s=videoTrack.getSettings();useSensor=!!(s.exposureTime&&s.iso&&s.exposureTime>0&&s.iso>0);}catch(e){useSensor=false;}
-    const cb=document.getElementById('cbadge'); cb.style.display='block';
-    if(useSensor){cb.className='cbadge s';cb.textContent='SENSOR MODE · real EV';}
-    else{cb.className='cbadge px';cb.textContent=isIphone?'PIXEL MODE · iPhone':'PIXEL MODE · estimated';}
+    try{const s=videoTrack.getSettings();useSensor=!!(s.exposureTime>0&&s.iso>0);}catch(e){useSensor=false;}
+    liveEVKnown=false; lightUser=false;
     video.onloadedmetadata=()=>{
       canvas.width=video.videoWidth; canvas.height=video.videoHeight;
-      running=true; showPanels(); buildBulbs(); loop();
+      running=true; showUI('live'); loop();
     };
-  }).catch(e=>{
+    video.play().catch(()=>{});
+  }).catch(()=>{
     alert('Camera access denied.\n\n'+(isIphone?'iPhone: Settings → Safari → Camera → Allow':'Allow camera in your browser, then reload.'));
   });
 }
-
-function showPanels(){
-  document.getElementById('sideInfo').style.display='flex';
-  document.getElementById('ebar').style.display='block';
-  document.getElementById('settings').style.display='block';
-  document.getElementById('advToggle').style.display='block';
-  document.getElementById('dialNote').style.display='block';
-  document.getElementById('camVerdict').style.display='block';
-  buildDistChips();
-}
-
-// Subject distance picker (drives both flash recommendations)
-const DISTS=[0.5,1,1.5,2,3,4];
-function buildDistChips(){
-  const row=document.getElementById('distChips'); if(!row) return;
-  row.innerHTML='';
-  DISTS.forEach(d=>{
-    const c=document.createElement('div');
-    c.className='chip'+(d===flashDist?' on':'');
-    c.textContent=fmtDist(d);
-    c.onclick=()=>pickDist(d);
-    row.appendChild(c);
-  });
-}
-function pickDist(d){ flashDist=d; buildDistChips(); if(usingFlash) updateFlash(pvMode?pvEV:smoothEV); }
-
-function loop(){
-  if(!running) return;
-  ctx.drawImage(video,0,0,canvas.width,canvas.height);
-  const{avg,outerAvg,hist}=analyzeFrame();
-  sceneBacklit=(outerAvg-avg>42)&&avg<120;
-  let ev,src;
-  if(useSensor){const s=sensorEV();ev=(s!==null?s:pixelEV(avg));src=(s!==null?'real sensor data':'estimated from brightness');}
-  else{ev=pixelEV(avg);src=isIphone?'estimated · iPhone Safari':'estimated from brightness';}
-  smoothEV=smoothEV*.75+ev*.25;
-  document.getElementById('advEV').textContent=smoothEV.toFixed(1);
-  document.getElementById('advSrc').textContent=src;
-  fullUpdate();
-  if(advOpen) drawHistogram(hist);
+let lastTick=0;
+function loop(ts){
+  if(!running||src!=='live') return;
   requestAnimationFrame(loop);
+  if(ts&&ts-lastTick<90) return; lastTick=ts||0;
+  if(!video.videoWidth) return;
+  ctx.drawImage(video,0,0,canvas.width,canvas.height);
+  const st=frameStats(ctx,canvas.width,canvas.height);
+  lastHist=st.hist;
+  if(!lightUser) lightK=st.backlit?'back':'even';
+  const s=useSensor?sensorEV():null;
+  if(s!==null){ smoothEV=liveEVKnown?smoothEV*.75+s*.25:s; liveEVKnown=true; document.getElementById('spick').style.display='none'; }
+  document.getElementById('advSrc').textContent=s!==null?'real sensor data':'phone hides exposure · from your pick';
+  cropTo(srcCtx,video,video.videoWidth,video.videoHeight);
+  update();
+  if(advOpen) drawHistogram(lastHist);
 }
-
-function analyzeFrame(){
-  const w=canvas.width,h=canvas.height;
-  const x0=Math.floor(w*.25),x1=Math.floor(w*.75),y0=Math.floor(h*.25),y1=Math.floor(h*.75);
-  const data=ctx.getImageData(0,0,w,h).data;
-  const hist=new Array(256).fill(0);
-  let sum=0,count=0,osum=0,ocount=0;
-  for(let y=0;y<h;y++) for(let x=0;x<w;x++){
-    const i=(y*w+x)*4;
-    const lum=Math.round(.2126*data[i]+.7152*data[i+1]+.0722*data[i+2]);
-    hist[lum]++;
-    if(x>=x0&&x<x1&&y>=y0&&y<y1){sum+=lum;count++;} else {osum+=lum;ocount++;}
+function frameStats(c,w,h){
+  const data=c.getImageData(0,0,w,h).data, hist=new Array(256).fill(0);
+  const x0=w*.3,x1=w*.7,y0=h*.3,y1=h*.7; let s=0,n=0,os=0,on=0;
+  for(let y=0;y<h;y+=2) for(let x=0;x<w;x+=2){
+    const i=(y*w+x)*4, l=Math.round(.2126*data[i]+.7152*data[i+1]+.0722*data[i+2]); hist[l]++;
+    if(x>=x0&&x<x1&&y>=y0&&y<y1){s+=l;n++;} else {os+=l;on++;}
   }
-  const centerAvg=count?sum/count:0;
-  return{avg:centerAvg,outerAvg:ocount?osum/ocount:centerAvg,hist};
+  const a=s/n,o=os/on;
+  return {avg:a,outer:o,hist,backlit:(o-a>42)&&a<120};
 }
-function pixelEV(b){if(b<1)b=1;return Math.max(2,Math.min(18,11+Math.log2(b/128)));}
 function sensorEV(){
-  if(!videoTrack)return null;
+  if(!videoTrack) return null;
   try{const s=videoTrack.getSettings();
-    if(!s.exposureTime||!s.iso||s.exposureTime<=0)return null;
-    // Spec: exposureTime is in 100µs units. Some browsers report seconds instead.
-    // A value >1 must be 100µs units (a >1s video frame is implausible); else it's seconds.
-    const t = s.exposureTime>1 ? s.exposureTime/10000 : s.exposureTime;
-    // EV100 = log2(N²/t) − log2(ISO/100)
-    return Math.max(2,Math.min(18,Math.log2((deviceAperture*deviceAperture)/t)-Math.log2(s.iso/100)));
+    if(!(s.exposureTime>0)||!(s.iso>0)) return null;
+    const t=s.exposureTime>1?s.exposureTime/10000:s.exposureTime;   // spec: 100 µs units
+    return clamp(log2(deviceAperture*deviceAperture/t)-log2(s.iso/100),-2,18);
   }catch(e){return null;}
 }
-
-// Master update
-function fullUpdate(){
-  const ev=pvMode?pvEV:smoothEV;
-  updateZone(ev);
-  updateTM(ev);
-  updateDial(ev);
-  updateResult(ev);
-  if(usingFlash) updateFlash(ev);
+function cropTo(c,img,w,h){
+  const m=Math.min(w,h); c.drawImage(img,(w-m)/2,(h-m)/2,m,m,0,0,S,S);
 }
 
-// Zone
-function updateZone(ev){
-  const eff=ev+FILMS[filmKey].eo;
-  const pct=Math.max(2,Math.min(98,((ev-4)/12)*100));
-  document.getElementById('needle').style.left=pct+'%';
-  let cls,name,hint;
-  if(eff<5){cls='very-dark';name='TOO DARK';hint='Way too dark — needs flash or much more light';}
-  else if(eff<8){cls='dark';name='UNDEREXPOSED';hint='Too dark — use flash or brighter light';}
-  else if(eff<10){cls='dark';name='SLIGHTLY DARK';hint='A bit dim — fill flash or lighten the dial';}
-  else if(eff<=13){cls='good';name='GOOD LIGHT';hint='Scene is well exposed';}
-  else if(eff<=15){cls='bright';name='TOO BRIGHT';hint='Bright — darken to avoid bleaching';}
-  else{cls='very-bright';name='OVEREXPOSED';hint='Way too bright — move to shade';}
-  setZC(cls);
-  // Update side panel zone info (replaces old zname/zhint)
-  document.getElementById('sideZone').textContent=name;
-  document.getElementById('sideHint').textContent=hint;
-  // Keep legacy elements in sync (hidden)
-  document.getElementById('zname').textContent=name;
-  document.getElementById('zhint').textContent=hint;
+// Meter photo: real exposure from EXIF + the photo itself becomes the print
+function meterPhoto(input){
+  const file=input.files&&input.files[0]; if(!file) return;
+  stopLive(); pvMode=false;
+  const rd=new FileReader();
+  rd.onload=()=>{
+    const ex=parseExif(rd.result)||{};
+    const f=ex.fnum,t=ex.exp,iso=ex.iso;
+    if(f>0&&t>0&&iso>0){
+      measEV=log2(f*f/t)-log2(iso/100);
+      measNote=fmtT(t)+', f/'+(+f).toFixed(1)+', ISO '+iso;
+    } else { measEV=null; measNote=''; }
+    const url=URL.createObjectURL(file), img=new Image();
+    img.onload=()=>{
+      photoImg=img; cropTo(srcCtx,img,img.naturalWidth,img.naturalHeight);
+      const st=frameStats(srcCtx,S,S); lastHist=st.hist;
+      lightUser=false; lightK=st.backlit?'back':'even';
+      showUI('photo'); update(); if(advOpen) drawHistogram(lastHist);
+    };
+    img.src=url;
+  };
+  rd.readAsArrayBuffer(file);
+  input.value='';
 }
 
-// Time Machine
-const TM_ORDER=['T','B','2','4','8','15','30','60','125','250','500','1000','A100','A600'];
+// Pick-the-light: a simple stand-in scene (sky, ground, a person in the centre)
+function drawSynthetic(){
+  const sc=SCENES[sceneIdx], L=light();
+  const k=(c,m)=>'rgb('+c.map(v=>Math.round(clamp(v*m,0,255))).join(',')+')';
+  const mb=Math.pow(2,(L.b-L.s)*0.35)*(L.k==='spot'?0.55:1), ms=Math.pow(2,L.s*0.5);
+  const g=srcCtx.createLinearGradient(0,0,0,S);
+  g.addColorStop(0,k(sc.sky,mb*1.05)); g.addColorStop(.62,k(sc.sky,mb*.9));
+  g.addColorStop(.63,k(sc.gnd,mb)); g.addColorStop(1,k(sc.gnd,mb*.7));
+  srcCtx.fillStyle=g; srcCtx.fillRect(0,0,S,S);
+  if(L.k==='back'){ const rg=srcCtx.createRadialGradient(S*.5,S*.25,4,S*.5,S*.25,S*.5);
+    rg.addColorStop(0,'rgba(255,250,235,.9)'); rg.addColorStop(1,'rgba(255,250,235,0)'); srcCtx.fillStyle=rg; srcCtx.fillRect(0,0,S,S); }
+  // person
+  srcCtx.fillStyle=k([70,90,140],ms); srcCtx.beginPath(); srcCtx.ellipse(S*.5,S*.93,S*.24,S*.3,0,0,Math.PI*2); srcCtx.fill();
+  srcCtx.fillStyle=k(sc.subj,ms); srcCtx.beginPath(); srcCtx.ellipse(S*.5,S*.47,S*.1,S*.13,0,0,Math.PI*2); srcCtx.fill();
+  srcCtx.fillStyle=k([60,40,30],ms); srcCtx.beginPath(); srcCtx.ellipse(S*.5,S*.39,S*.11,S*.07,0,Math.PI,Math.PI*2); srcCtx.fill();
+  lastHist=frameStats(srcCtx,S,S).hist;
+}
 
-const TM_SECS={'2':'1/2s','4':'1/4s','8':'1/8s','15':'1/15s','30':'1/30s','60':'1/60s','125':'1/125s','250':'1/250s','500':'1/500s','1000':'1/1000s'};
-function tmLabel(v){ return TM_SECS[v]?(v+' ('+TM_SECS[v]+')'):({'T':'T (time)','B':'B (bulb)','A100':'A100 auto','A600':'A600 auto'}[v]||v); }
+// ---------- The print ----------
+// stops → print density curve, per film
+function filmLook(){
+  const f=film();
+  return f.kind==='sx70'
+    ?{k:0.95,floor:[0.10,0.07,0.08],ceil:[0.97,0.94,0.86],sat:0.72,warm:[1.04,1.0,0.9],bw:f.bw,tone:[1.03,1.0,0.93]}
+    :{k:1.2, floor:[0.05,0.05,0.07],ceil:[0.98,0.97,0.93],sat:0.95,warm:[1.0,1.0,1.02],bw:f.bw,tone:[1.0,1.0,1.02]};
+}
+const LUTN=2048, LUTMIN=-8, LUTMAX=8;
+function curveLUT(k){ const a=new Float32Array(LUTN); for(let i=0;i<LUTN;i++){ const s=LUTMIN+(LUTMAX-LUTMIN)*i/(LUTN-1); a[i]=1/(1+Math.exp(-k*(s+0.15))); } return a; }
+const toLin=new Float32Array(256); for(let i=0;i<256;i++){ const c=i/255; toLin[i]=c<=0.04045?c/12.92:Math.pow((c+0.055)/1.055,2.4); }
 
-function updateTM(ev){
-  const eff=ev+FILMS[filmKey].eo;
-  const is600=filmKey.startsWith('600');
-  let rec,sub,tip;
-
-  if(is600){
-    if(eff<5)      {rec='T';   tip='Very dark — set the dial to T (time). Rest the camera on something solid; press the shutter once to open, again to close. Add flash too.';}
-    else if(eff<7) {rec='2';   tip='Dark scene — set the dial to 2 (½ second). Keep the camera very steady or brace it.';}
-    else if(eff<9) {rec='8';   tip='Dim scene — set the dial to 8 (1/8s). Hold steady against something solid.';}
-    else           {rec='A600';tip='Good light — A600 is the right auto mode for 600 / i-Type film; the camera exposes it correctly. If shots come out too bright, push the lighten/darken dial toward Dark.';}
-    sub='600 film — A600 is your main auto mode.';
-  } else if(usingFlash){
-    // FlashBar / MiNT flash: the dial number sets the BACKGROUND; the flash + distance sets the SUBJECT.
-    if(eff<6)       {rec='15'; tip='Dark room — set the dial to 15 (1/15s) so the background registers a little; the flash lights your subject. Brace the camera.';}
-    else if(eff<9)  {rec='30'; tip='Dim — set the dial to 30 (1/30s). The flash lights the subject, the slower speed keeps some background.';}
-    else if(eff<12) {rec='60'; tip='Normal indoor — set the dial to 60 (1/60s), the classic flash speed. The flash lights your subject; aim the centre ring at them. Your distance sets how bright THEY are — see the FlashBar panel below.';}
-    else            {rec='125';tip='Bright — set the dial to 125 (1/125s) so the bright background doesn\'t blow out; the flash fills your subject up close.';}
-    sub='Flash mode — the dial sets the background; the flash + your distance sets the subject.';
-  } else {
-    if(eff<5)      {rec='T';   tip='Very dark — set the dial to T (time). Rest the camera on a surface; press once to open, again to close. Use flash if you can.';}
-    else if(eff<7) {rec='2';   tip='Dark scene — set the dial to 2 (½ second). Keep very still.';}
-    else if(eff<9) {rec='15';  tip='Dim indoor — set the dial to 15 (1/15s). Brace the camera.';}
-    else if(eff<14){rec='A100';tip='Good light — A100 auto mode is ideal; the camera meters SX-70 film (ISO 160) correctly. Aim the centre ring at your main subject.';}
-    else           {rec='500'; tip='Bright sun — set the dial to 500 (1/500s) to avoid overexposure, or use A100 with the lighten/darken dial toward Dark.';}
-    sub='SX-70 film — A100 is your main auto mode.';
-  }
-
-  // Backlight override — the silhouette trap (bright background, darker subject)
-  if(sceneBacklit){
-    if(usingFlash){
-      sub='⚠ Backlit — the flash will save your subject.';
-      tip='Bright background, darker subject — this is what silhouetted your last shot. Aim the centre ring at your SUBJECT and let the flash light them; dial '+rec+' is fine. The background stays bright — that\'s the trade-off.';
-    } else {
-      sub='⚠ Backlit — turn the FlashBar on.';
-      tip='Bright background, darker subject — without flash they\'ll come out as a silhouette. Best fix: switch the flash on. Otherwise aim the centre ring at your SUBJECT (the dial slows down to expose them) and accept a blown-white background, or move your subject out of the backlight.';
+function renderPrint(set,r,sc){
+  if(src==='scene') drawSynthetic();
+  const look=filmLook(), lut=curveLUT(look.k);
+  const inp=srcCtx.getImageData(0,0,S,S), d=inp.data, out=outCtx.createImageData(S,S), o=out.data;
+  // How far to re-expose each part of the frame. The source frame was exposed by the phone for
+  // the scene as a whole, so subject/background already carry their own brightness difference.
+  const shS=r.subj-(r.subjEV-r.meterEV), shB=r.bg-(r.bgEV-r.meterEV);
+  const flashPool=r.flashOn&&!r.syncMiss;
+  const sat=look.sat;
+  for(let y=0;y<S;y++){
+    const ny=(y/S-0.48)/0.34;
+    for(let x=0;x<S;x++){
+      const nx=(x/S-0.5)/0.27, rr=nx*nx+ny*ny;
+      const w=flashPool?Math.exp(-rr*0.9):Math.exp(-rr*1.3);
+      const vx=(x/S-.5), vy=(y/S-.5);
+      const sh=w*shS+(1-w)*shB-1.1*(vx*vx+vy*vy);       // + lens vignette
+      const m=Math.pow(2,sh)/0.18, i=(y*S+x)*4, rgb=[0,0,0];
+      for(let c=0;c<3;c++){
+        const lin=Math.max(1e-5,toLin[d[i+c]]*m);
+        let s=log2(lin); s=clamp(s,LUTMIN,LUTMAX);
+        rgb[c]=lut[Math.round((s-LUTMIN)/(LUTMAX-LUTMIN)*(LUTN-1))];
+      }
+      let Y=.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];
+      if(look.bw){ rgb[0]=rgb[1]=rgb[2]=Y; for(let c=0;c<3;c++) rgb[c]*=look.tone[c]; }
+      else{
+        for(let c=0;c<3;c++) rgb[c]=(Y+(rgb[c]-Y)*sat)*look.warm[c];
+        if(sh<-1){ const u=Math.min(1,(-sh-1)/2.5)*0.45; rgb[0]=rgb[0]*(1-u)+Y*1.25*u; rgb[1]=rgb[1]*(1-u)+Y*0.95*u; rgb[2]=rgb[2]*(1-u)+Y*0.6*u; }  // muddy brown
+        if(sh>1){ const u=Math.min(1,(sh-1)/2.5)*0.4; rgb[2]=rgb[2]*(1-u)+rgb[2]*0.85*u; }                                                              // cream burn
+      }
+      const n=(Math.random()-.5)*0.035;
+      for(let c=0;c<3;c++){ const v=look.floor[c]+(look.ceil[c]-look.floor[c])*clamp(rgb[c]+n,0,1); o[i+c]=Math.round(clamp(v,0,1)*255); }
+      o[i+3]=255;
     }
   }
-
-  if(manualTM!==null&&manualTM!==rec){
-    tip=`Testing dial ${tmLabel(manualTM)} — tap again to clear. Recommended: ${tmLabel(rec)}.`;
-  }
-
-  document.getElementById('tmSub').textContent=sub;
-  document.getElementById('tmTip').textContent=tip;
-
-  document.querySelectorAll('#tmPills .pill').forEach(p=>{
-    const isBig=p.classList.contains('tm-auto');
-    p.className='pill interactive'+(isBig?' tm-auto':'');
-    // One highlight only: the pick you're testing, otherwise the single recommendation.
-    if(manualTM!==null){
-      if(p.dataset.tm===manualTM) p.classList.add('manual-sel');
-    } else if(p.dataset.tm===rec){
-      p.classList.add('rec');
-    }
-  });
+  outCtx.putImageData(out,0,0);
+  // the Polaroid: 88 × 107 mm card, 79 mm square image
+  const W=printCv.width,H=printCv.height,pad=W*0.051,img=W-2*pad;
+  pctx.fillStyle='#f2efe9'; pctx.fillRect(0,0,W,H);
+  pctx.imageSmoothingEnabled=true; pctx.imageSmoothingQuality='high';
+  pctx.drawImage(outCv,pad,pad,img,img);
+  pctx.strokeStyle='rgba(0,0,0,.12)'; pctx.lineWidth=1; pctx.strokeRect(pad+.5,pad+.5,img-1,img-1);
+  pctx.fillStyle='#7a7468'; pctx.font='600 15px "Segoe Print","Bradley Hand","Marker Felt",cursive';
+  pctx.textAlign='center';
+  pctx.fillText(set.tm+(r.auto&&set.ld?(' '+(set.ld>0?'L':'D')+Math.abs(set.ld)):'')+' · '+(set.flash==='off'?'no flash':'flash '+set.flash)+' · '+fmtDist(dist)+' · '+film().name,W/2,pad+img+(H-pad-img)/2+6);
 }
 
-// Dial
-function autoDialEV(ev){
-  const eff=ev+FILMS[filmKey].eo;
-  if(eff>15)return -1.5; if(eff>13)return -0.75;
-  if(eff>=10)return 0;   if(eff>=8)return 0.75; return 1.5;
-}
-
-let dialUserTouched=false;
-function onDialSlider(val){
-  manualDial=parseFloat(val);
-  dialUserTouched=true;
-  fullUpdate();
-}
-// Double-tap the slider label area resets to auto
-function resetDial(){
-  manualDial=null; dialUserTouched=false;
-  const slider=document.getElementById('dialSlider');
-  const auto=autoDialEV(pvMode?pvEV:smoothEV);
-  slider.value=auto;
-  fullUpdate();
-}
-function tapTM(val){
-  manualTM=(manualTM===val)?null:val;
-  fullUpdate();
-}
-
-function updateDial(ev){
-  const autoEV=autoDialEV(ev);
-  const activeEV=manualDial!==null?manualDial:autoEV;
-  const slider=document.getElementById('dialSlider');
-  // Only move slider if user isn't actively dragging
-  if(manualDial===null) slider.value=autoEV;
-  // Tick highlights
-  document.querySelectorAll('.dial-tick').forEach(t=>{
-    const tev=parseFloat(t.dataset.ev);
-    t.className='dial-tick';
-    if(manualDial!==null){
-      if(Math.abs(tev-manualDial)<0.05) t.classList.add('active');
-    } else {
-      if(Math.abs(tev-autoEV)<0.05) t.classList.add('rec');
-    }
-  });
-  // Value label
-  const valEl=document.getElementById('dialVal');
-  if(manualDial!==null){
-    const sign=manualDial>0?'+':'';
-    valEl.textContent=`${sign}${manualDial.toFixed(2)} EV  ·  double-tap to reset`;
-    valEl.className='dial-val manual';
-  } else {
-    const sign=autoEV>0?'+':'';
-    valEl.textContent=`Auto: ${sign}${autoEV.toFixed(2)} EV`;
-    valEl.className='dial-val';
-  }
-}
-
-// Photo result estimator
-function tmSpeedOffset(ev){
-  if(!manualTM||manualTM==='A100'||manualTM==='T'||manualTM==='B') return 0;
-  // A600 gives 2 stops less exposure than A100 (compensates for 600 film speed).
-  // With 600 film (eo +2): net 0 = correct. With SX-70 film (eo 0): net -2 = underexposed.
-  if(manualTM==='A600') return -2;
-  const eff=ev+FILMS[filmKey].eo;
-  const idealSpeed=30*Math.pow(2,eff-10);
-  const chosenSpeed=parseFloat(manualTM);
-  return Math.max(-5,Math.min(5,Math.log2(idealSpeed/chosenSpeed)));
-}
-
-function updateResult(ev){
-  const dialOff=(manualDial!==null)?manualDial:autoDialEV(ev);
-  const filmOff=FILMS[filmKey].eo;
-  const tmOff=tmSpeedOffset(ev);
-  const finalEV=ev+filmOff+dialOff+tmOff;
-
-  // Flash lifts a dark SUBJECT toward a correct exposure (more in darker scenes).
-  // The Flash Bar 2 / Mint flash on the SLR670-X can pull a dim room up to ~correct on the subject;
-  // the background stays at the ambient level (the flash doesn't reach it).
-  const flashLift = usingFlash ? Math.max(0, Math.min(6, 11 - finalEV)) : 0;
-  const effEV = finalEV + flashLift;     // what the lit subject will actually look like
-  const lit = flashLift>0.5;
-
-  let verdict,desc,bg,cls;
-  if(effEV>15){
-    verdict='Blown Out'; cls='very-bright';
-    desc='Will be completely white and washed out. Push the dial toward Dark.';
-    bg='#ffffff';
-  } else if(effEV>13){
-    verdict='Too Bright'; cls='bright';
-    desc='Highlights will bleach. Slightly overexposed for Polaroid film.'+(lit?' Move your subject a little farther from the flash.':'');
-    bg='linear-gradient(135deg,#fffaf0,#f5e6c8)';
-  } else if(effEV>=10){
-    verdict=lit?'Looks Good! · flash':'Looks Good!'; cls='good';
-    desc=lit?'The flash lifts your subject to a clean exposure. The background stays darker — the flash doesn\'t reach it.':'Well exposed. Colours and shadows should come out naturally.';
-    bg='rgba(80,120,70,0.6)';
-  } else if(effEV>=7){
-    verdict='Slightly Dark'; cls='dark';
-    desc='A bit underexposed.'+(usingFlash?' Move your subject a little closer to the flash.':' Lighten the dial a step, or turn the flash on.');
-    bg='linear-gradient(135deg,#1a1a2e,#0a0a18)';
-  } else {
-    verdict='Too Dark'; cls='very-dark';
-    desc=usingFlash?'Even with flash this is dark — move much closer to your subject.':'Will come out nearly black. Need Max Lighten + flash.';
-    bg='#000000';
-  }
-
-  setZC(cls);
-
-  const zoneColor=ZC[cls][0];
-  const sim=document.getElementById('camSim');
-  sim.style.background=bg;
-
-  // Flash-look overlay: a pool of light on the centre subject, falling off to darker edges
-  const cf=document.getElementById('camFlash');
-  if(cf){
-    if((running||pvMode)&&flashLift>0.3){
-      const dom=Math.min(1,flashLift/6);
-      cf.style.display='block';
-      cf.style.background='radial-gradient(ellipse 64% 58% at 50% 44%, rgba(255,252,242,'+(0.08+0.22*dom).toFixed(2)+') 0%, rgba(255,252,242,0) 46%, rgba(0,0,0,'+(0.10+0.5*dom).toFixed(2)+') 100%)';
-    } else { cf.style.display='none'; }
-  }
-
-  if(pvMode){
-    sim.style.opacity='1';
-    sim.style.zIndex='0';
-    sim.style.display='block';
-    video.style.filter='';
-  } else if(running){
-    sim.style.display='none';
-    // Physically correct: 1 stop off ideal (EV 11) = ×2 / ÷2 brightness (exponent 1.0, not exaggerated).
-    let bf=Math.max(0.01,Math.min(12,Math.pow(2,finalEV-11)));
-    // Flash lifts the subject so it reads as exposed (background stays at the ambient level above).
-    if(usingFlash) bf=Math.min(4,Math.max(bf,Math.pow(2,effEV-11)));
-    video.style.filter=`brightness(${bf.toFixed(3)})`;
-  }
-
-  // Mini polaroid in side panel
-  document.getElementById('polSim').style.background=bg;
-
-  // Verdict badge — always white text, zone-colored border so it's readable
-  const vEl=document.getElementById('camVerdict');
-  vEl.textContent=verdict;
-  vEl.style.color='#fff';
-  vEl.style.borderColor=zoneColor;
-  vEl.style.boxShadow=`0 0 12px ${zoneColor}55`;
-
-  // Side panel verdict + EV math
-  document.getElementById('resultVerdict').textContent=verdict;
-  const filmPart=filmOff?` + film (${filmOff>0?'+':''}${filmOff})`:'';
-  const dialPart=` + dial (${dialOff>0?'+':''}${dialOff.toFixed(2)})`;
-  const tmPart=tmOff?` + TM (${tmOff>0?'+':''}${tmOff.toFixed(1)})`:'';
-  const flashPart=flashLift>0.05?` + flash (+${flashLift.toFixed(1)})`:'';
-  document.getElementById('resultEVAdj').textContent=
-    `Scene ${ev.toFixed(1)}${filmPart}${dialPart}${tmPart}${flashPart} = ${effEV.toFixed(1)} EV`;
-
-  // Camera HUD panel
-  const hud=document.getElementById('camHud');
-  if(running||pvMode){
-    hud.style.display='flex';
-    document.getElementById('hudZone').textContent=verdict;
-    const stopsLabel=(effEV-11)>=0?`+${(effEV-11).toFixed(1)}`:(effEV-11).toFixed(1);
-    document.getElementById('hudEV').textContent=`${effEV.toFixed(1)} EV (${stopsLabel} stops)`;
-    document.getElementById('hudFlash').textContent=usingFlash?flashHudText:'';
-  } else {
-    hud.style.display='none';
-  }
-
-  // Keep legacy hidden element in sync so nothing throws
-  document.getElementById('resultDesc').textContent=desc;
-}
-
-// Flash
-function toggleFlash(){
-  usingFlash=!usingFlash;
-  document.getElementById('ftog').classList.toggle('on',usingFlash);
-  document.getElementById('flashDetails').style.display=usingFlash?'block':'none';
-  document.getElementById('ftogsub').textContent=usingFlash?'Flash guide on':'Tap to turn on flash guide';
-  if(running||pvMode) fullUpdate();   // refresh the preview so the flash look appears/disappears
-}
-function setFType(t){
-  ftype=t;
-  document.getElementById('tabMint').classList.toggle('on',t==='mint');
-  document.getElementById('tabBar').classList.toggle('on',t==='bar');
-  document.getElementById('mintCard').style.display=t==='mint'?'block':'none';
-  document.getElementById('barCard').style.display=t==='bar'?'block':'none';
-  document.getElementById('distCard').style.display=t==='mint'?'block':'none';
-  updateFlash(pvMode?pvEV:smoothEV);
-}
-function updateFlash(ev){
-  if(ftype==='mint') updateMintFlash(ev);
-  else updateFlashBar(ev);
-}
-function fmtDist(d){ return (d%1===0?d:d.toFixed(1))+' m'; }
-const MINT_LABELS=['OFF','1/16','1/8','1/4','1/2','FULL'];
-function updateMintFlash(ev){
-  const is600=filmKey.startsWith('600');
-  // sweet-spot distance (m) for each power on SX-70 film; ×2 for faster 600 film
-  const baseSX=[0,0.75,1.06,1.5,2.1,3.0];
-  const corr=baseSX.map(d=> is600? d*2 : d);
-  let rec=1,best=1e9;
-  for(let p=1;p<=5;p++){ const e=Math.abs(corr[p]-flashDist); if(e<best){best=e;rec=p;} }
-  document.getElementById('mintDistVal').textContent='Use '+MINT_LABELS[rec]+' power  ·  sweet spot ~'+fmtDist(corr[rec]);
-  document.getElementById('mintTip').textContent=
-    'Power = how much light the flash gives off. FULL reaches the farthest / brightest; 1/16 is the gentlest (close-ups or a little fill). '
-    +'At '+fmtDist(flashDist)+' on '+(is600?'600':'SX-70')+' film, set '+MINT_LABELS[rec]+'. Step closer → drop a power level; step back → raise one.';
-  document.querySelectorAll('#mintPills .pill').forEach(p=>{
-    const d=parseInt(p.dataset.p); p.className='pill';
-    if(d===rec) p.classList.add('rec');   // single recommendation, no neighbours
-  });
-  flashHudText='⚡ '+MINT_LABELS[rec]+' · '+fmtDist(flashDist);
-}
-function updateFlashBar(ev){
-  const is600=filmKey.startsWith('600');
-  // The Flash Bar 2's switch is matched to FILM speed, not the room:
-  //   Full = SX-70 film (ISO 160, slower) · Half = 600 film (ISO 640, faster)
-  const recPower = is600 ? 'half' : 'full';
-  const recLabel = is600 ? 'HALF power' : 'FULL power';
-  document.getElementById('barFlashVerdictVal').textContent=recLabel+'  (you loaded '+(is600?'600':'SX-70')+' film)';
-  document.getElementById('barColorVal').textContent= is600
-    ? '600 film is fast (ISO 640) — Half power stops it overexposing. Daylight-balanced, so Colour film looks natural.'
-    : 'SX-70 film is slow (ISO 160) — it needs the Full pop. Daylight-balanced, so Colour film looks natural.';
-  // 600+Half is net +1 stop vs SX-70+Full (600 is +2, Half is −1), so ~√2× the distance, not 2×.
-  const corr=is600?2.0:1.4;
-  document.getElementById('barDistVal').textContent='~'+fmtDist(corr)+'  ·  closer = too bright, farther = too dark';
-  document.getElementById('barTip').textContent=
-    'Reusable flash (2× AAA, ~5–10s recharge between shots). Its only setting is this switch — set it by your FILM: '
-    +recLabel+' for '+(is600?'600':'SX-70')+'. Keep your subject around '+fmtDist(corr)+'; if a close-up still comes out too bright, nudge the lighten/darken dial toward Dark.';
-  document.querySelectorAll('#barPills .pill').forEach(p=>{
-    p.className='pill';
-    if(p.dataset.bp===recPower) p.classList.add('rec');
-  });
-  flashHudText='⚡ Flash Bar 2 · '+recLabel;
-}
-
-// Bulbs
-function buildBulbs(){
-  const g=document.getElementById('bgrid'); if(!g) return; g.innerHTML='';
-  for(let i=0;i<10;i++){
-    const b=document.createElement('div');
-    b.className='bulb y'; b.textContent=i+1; b.onclick=()=>tapBulb(i);
-    g.appendChild(b);
-  }
-}
-function tapBulb(i){
-  bulbs[i]=!bulbs[i];
-  document.querySelectorAll('.bulb')[i].className='bulb '+(bulbs[i]?'y':'n');
-  const rem=bulbs.filter(Boolean).length;
-  document.getElementById('bcount').textContent=
-    rem===0?'All bulbs used — replace FlashBar':rem+' bulb'+(rem===1?'':'s')+' remaining';
-  updateFlash(pvMode?pvEV:smoothEV);
-}
-
-// Advanced
+// ---------- Advanced ----------
 function toggleAdv(){
   advOpen=!advOpen;
   document.getElementById('advPanel').style.display=advOpen?'block':'none';
   document.getElementById('advToggle').textContent=advOpen?'▴ Hide EV & Histogram':'▾ Show EV & Histogram';
-  if(advOpen&&pvMode) drawFakeHist(pvEV);
+  if(advOpen) lastHist?drawHistogram(lastHist):drawFakeHist(sceneEV());
 }
 function drawHistogram(hist){
   const w=histCvs.offsetWidth||320,h=36;
@@ -1293,13 +1189,9 @@ function drawHistogram(hist){
     histCtx.fillStyle=`rgba(${Math.round(t*200+55)},${Math.round(Math.max(0,180-Math.abs(i-128)*1.2))},${Math.round((1-t)*200+55)},.85)`;
     histCtx.fillRect(i*bw,h-bh,bw+.5,bh);
   }
-  histCtx.strokeStyle='rgba(255,255,255,.07)';histCtx.setLineDash([2,4]);
-  histCtx.beginPath();histCtx.moveTo(w/2,0);histCtx.lineTo(w/2,h);histCtx.stroke();
-  histCtx.setLineDash([]);
 }
 function drawFakeHist(ev){
-  const hist=new Array(256).fill(0);
-  const c=Math.round(((ev-4)/14)*255);
+  const hist=new Array(256).fill(0), c=Math.round(((ev-4)/14)*255);
   for(let i=0;i<256;i++) hist[i]=Math.max(0,500-Math.pow(Math.abs(i-c),.8)*3);
   drawHistogram(hist);
 }
@@ -1368,6 +1260,7 @@ function setModel(v){
   if(v==='sx70'){
     document.getElementById('advisor').style.display='none';
     document.getElementById('sx70App').style.display='block';
+    if(src==='live') startCamera();
     return;
   }
   stopCamera(); pvMode=false;
